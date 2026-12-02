@@ -1,227 +1,418 @@
+---
+interface Props {
+  imageSrc?: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+}
+
+const {
+  imageSrc = '/without-fly8g.JPEG',
+  beforeLabel = 'WITHOUT FLY8G',
+  afterLabel = 'THROUGH FLY8G LENSES',
+} = Astro.props;
+---
+
 <section class="comparison-section">
+  <div
+    class="comparison-stage"
+    data-fly8g-stage
+    data-image-src={imageSrc}
+    style="--x: 50%; --y: 42%;"
+  >
+    <canvas class="stage-canvas" data-fly8g-canvas></canvas>
 
-  <div class="comparison-container" id="comparison-container">
+    <svg
+      class="glasses-overlay"
+      viewBox="0 0 1000 562.5"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <g class="lens-group">
+        <!-- Left & Right Temples -->
+        <line x1="-205" y1="-28" x2="-152" y2="-28" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round" />
+        <line x1="152" y1="-28" x2="205" y2="-28" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round" />
 
-    <!-- BASE IMAGE -->
-    <img
-      src="/without-fly8g.JPEG"
-      alt="Without Fly8G lenses"
-      class="base-image"
-    />
+        <!-- Gunmetal Bridge -->
+        <path
+          d="M -18 -28 C -8 -37, 8 -37, 18 -28"
+          fill="none"
+          stroke="#94a3b8"
+          stroke-width="3.8"
+          stroke-linecap="round"
+        />
 
-    <!-- OVERLAY IMAGE -->
-    <div class="overlay" id="overlay">
+        <!-- Nose Pads -->
+        <ellipse cx="-14" cy="-6" rx="4.5" ry="10" transform="rotate(-14 -14 -6)" fill="rgba(226,232,240,0.55)" stroke="#cbd5e1" stroke-width="1.4" />
+        <ellipse cx="14" cy="-6" rx="4.5" ry="10" transform="rotate(14 14 -6)" fill="rgba(226,232,240,0.55)" stroke="#cbd5e1" stroke-width="1.4" />
 
-      <img
-        src="/with-fly8g.JPEG"
-        alt="With Fly8G lenses"
-        class="overlay-image"
-      />
+        <!-- Left & Right Rimless Lens Outlines -->
+        <rect
+          x="-152"
+          y="-44"
+          width="134"
+          height="88"
+          rx="16"
+          fill="none"
+          stroke="rgba(255,255,255,0.88)"
+          stroke-width="2"
+        />
+        <rect
+          x="18"
+          y="-44"
+          width="134"
+          height="88"
+          rx="16"
+          fill="none"
+          stroke="rgba(255,255,255,0.88)"
+          stroke-width="2"
+        />
+      </g>
+    </svg>
 
-    </div>
+    <button
+      type="button"
+      class="glasses-handle"
+      data-fly8g-handle
+      aria-label="Drag glasses across flight deck to dynamically enhance visibility through the lenses"
+    >
+      <span class="drag-pill">DRAG GLASSES</span>
+    </button>
 
-    <!-- SLIDER -->
-    <div class="slider" id="slider">
-      <div class="slider-button"></div>
-    </div>
-
-    <!-- LABELS -->
-    <div class="label left-label">
-      WITHOUT FLY8G
-    </div>
-
-    <div class="label right-label">
-      WITH FLY8G
-    </div>
-
+    <div class="badge badge-left">{beforeLabel}</div>
+    <div class="badge badge-right">{afterLabel}</div>
   </div>
-
 </section>
 
-<script is:inline>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-fly8g-stage]').forEach((stage) => {
+    const canvas = stage.querySelector<HTMLCanvasElement>('[data-fly8g-canvas]');
+    const handle = stage.querySelector<HTMLElement>('[data-fly8g-handle]');
+    const lensGroup = stage.querySelector<SVGGElement>('.lens-group');
+    const src = stage.dataset.imageSrc || '/without-fly8g.JPEG';
 
-  const container = document.getElementById('comparison-container');
-  const overlay = document.getElementById('overlay');
-  const slider = document.getElementById('slider');
+    if (!canvas || !handle) return;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return;
 
-  let isDragging = false;
+    const workCanvas = document.createElement('canvas');
+    const workCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+    if (!workCtx) return;
 
-  function moveSlider(clientX) {
+    const img = new Image();
+    img.src = src;
 
-    const rect = container.getBoundingClientRect();
+    let xPct = 50;
+    let yPct = 42;
+    let dragging = false;
+    let rafId: number | null = null;
+    let loaded = false;
 
-    let position = clientX - rect.left;
+    function syncCanvasSize() {
+      if (!loaded) return;
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
 
-    if (position < 0) position = 0;
-    if (position > rect.width) position = rect.width;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.round(rect.width * dpr);
+      const h = Math.round(rect.height * dpr);
 
-    overlay.style.width = `${position}px`;
-    slider.style.left = `${position}px`;
-  }
+      if (canvas!.width !== w || canvas!.height !== h) {
+        canvas!.width = w;
+        canvas!.height = h;
+      }
 
-  slider.addEventListener('mousedown', () => {
-    isDragging = true;
+      const scale = Math.min(1, 960 / Math.max(rect.width, 1));
+      const ww = Math.max(320, Math.round(rect.width * scale));
+      const wh = Math.max(180, Math.round(rect.height * scale));
+      if (workCanvas.width !== ww || workCanvas.height !== wh) {
+        workCanvas.width = ww;
+        workCanvas.height = wh;
+      }
+    }
+
+    function processLensPixels(
+      ww: number,
+      wh: number,
+      lensW: number,
+      lensH: number,
+      leftX: number,
+      rightX: number,
+      topY: number
+    ) {
+      const boxes = [
+        {
+          x0: Math.max(0, Math.floor(leftX)),
+          y0: Math.max(0, Math.floor(topY)),
+          x1: Math.min(ww, Math.ceil(leftX + lensW)),
+          y1: Math.min(wh, Math.ceil(topY + lensH)),
+        },
+        {
+          x0: Math.max(0, Math.floor(rightX)),
+          y0: Math.max(0, Math.floor(topY)),
+          x1: Math.min(ww, Math.ceil(rightX + lensW)),
+          y1: Math.min(wh, Math.ceil(topY + lensH)),
+        },
+      ];
+
+      for (const box of boxes) {
+        const bw = box.x1 - box.x0;
+        const bh = box.y1 - box.y0;
+        if (bw <= 0 || bh <= 0) continue;
+
+        const frame = workCtx!.getImageData(box.x0, box.y0, bw, bh);
+        const data = frame.data;
+
+        for (let py = 0; py < bh; py++) {
+          const vGrad = 1 - py / Math.max(1, bh - 1);
+
+          for (let px = 0; px < bw; px++) {
+            const idx = (py * bw + px) * 4;
+            let r = data[idx];
+            let g = data[idx + 1];
+            let b = data[idx + 2];
+
+            const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            const shadowLift = Math.pow(1 - lum, 1.55) * 68;
+            const glareCut = lum > 0.62 ? (lum - 0.62) * 52 : 0;
+            const topDarken = vGrad * (lum > 0.35 ? 26 : 8);
+
+            const contrastBoost = 1.16;
+            r = (r - 128) * contrastBoost + 128 + shadowLift - glareCut - topDarken;
+            g = (g - 128) * contrastBoost + 128 + shadowLift - glareCut - topDarken * 0.9;
+            b = (b - 128) * contrastBoost + 128 + shadowLift - glareCut * 0.75 - topDarken * 0.55;
+
+            data[idx] = Math.max(0, Math.min(255, r));
+            data[idx + 1] = Math.max(0, Math.min(255, g));
+            data[idx + 2] = Math.max(0, Math.min(255, b));
+          }
+        }
+
+        workCtx!.putImageData(frame, box.x0, box.y0);
+      }
+    }
+
+    function render() {
+      rafId = null;
+      stage.style.setProperty('--x', `${xPct}%`);
+      stage.style.setProperty('--y', `${yPct}%`);
+
+      if (lensGroup) {
+        const svgX = (xPct / 100) * 1000;
+        const svgY = (yPct / 100) * 562.5;
+        lensGroup.setAttribute('transform', `translate(${svgX.toFixed(2)}, ${svgY.toFixed(2)})`);
+      }
+
+      if (!loaded) return;
+      syncCanvasSize();
+
+      const ww = workCanvas.width;
+      const wh = workCanvas.height;
+      if (!ww || !wh) return;
+
+      workCtx!.clearRect(0, 0, ww, wh);
+      workCtx!.drawImage(img, 0, 0, ww, wh);
+
+      const cx = (xPct / 100) * ww;
+      const cy = (yPct / 100) * wh;
+      const scaleX = ww / 1000;
+      const scaleY = wh / 562.5;
+
+      const lensW = 134 * scaleX;
+      const lensH = 88 * scaleY;
+      const leftX = cx - 152 * scaleX;
+      const rightX = cx + 18 * scaleX;
+      const topY = cy - 44 * scaleY;
+
+      processLensPixels(ww, wh, lensW, lensH, leftX, rightX, topY);
+
+      ctx!.clearRect(0, 0, canvas!.width, canvas!.height);
+      ctx!.drawImage(workCanvas, 0, 0, canvas!.width, canvas!.height);
+    }
+
+    function setFromClient(clientX: number, clientY: number) {
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      xPct = Math.max(18, Math.min(82, ((clientX - rect.left) / rect.width) * 100));
+      yPct = Math.max(14, Math.min(86, ((clientY - rect.top) / rect.height) * 100));
+
+      if (!rafId) rafId = requestAnimationFrame(render);
+    }
+
+    img.onload = () => {
+      loaded = true;
+      render();
+    };
+
+    handle.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      handle.setPointerCapture(e.pointerId);
+      setFromClient(e.clientX, e.clientY);
+    });
+
+    handle.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      setFromClient(e.clientX, e.clientY);
+    });
+
+    const stopDrag = (e: PointerEvent) => {
+      if (!dragging) return;
+      dragging = false;
+      if (handle.hasPointerCapture(e.pointerId)) {
+        handle.releasePointerCapture(e.pointerId);
+      }
+    };
+
+    handle.addEventListener('pointerup', stopDrag);
+    handle.addEventListener('pointercancel', stopDrag);
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.target === handle) return;
+      setFromClient(e.clientX, e.clientY);
+    });
+
+    handle.addEventListener('keydown', (e) => {
+      const step = 3;
+      if (e.key === 'ArrowLeft') xPct = Math.max(18, xPct - step);
+      else if (e.key === 'ArrowRight') xPct = Math.min(82, xPct + step);
+      else if (e.key === 'ArrowUp') yPct = Math.max(14, yPct - step);
+      else if (e.key === 'ArrowDown') yPct = Math.min(86, yPct + step);
+      else return;
+      e.preventDefault();
+      render();
+    });
+
+    window.addEventListener('resize', () => {
+      if (!rafId) rafId = requestAnimationFrame(render);
+    });
+
+    render();
   });
-
-  window.addEventListener('mouseup', () => {
-    isDragging = false;
-  });
-
-  window.addEventListener('mousemove', (e) => {
-    if (!isDragging) return;
-    moveSlider(e.clientX);
-  });
-
-  slider.addEventListener('touchstart', () => {
-    isDragging = true;
-  });
-
-  window.addEventListener('touchend', () => {
-    isDragging = false;
-  });
-
-  window.addEventListener('touchmove', (e) => {
-    if (!isDragging) return;
-    moveSlider(e.touches[0].clientX);
-  });
-
 </script>
 
 <style>
-
-.comparison-section {
-  background: #050505;
-  padding: 5rem 0;
-}
-
-.comparison-container {
-  position: relative;
-  width: 92%;
-  max-width: 1400px;
-  margin: auto;
-  overflow: hidden;
-  border-radius: 22px;
-  box-shadow: 0 25px 70px rgba(0,0,0,0.45);
-
-  /* IMPORTANT FIX */
-  container-type: inline-size;
-}
-
-/* BASE IMAGE */
-
-.base-image {
-  width: 100%;
-  display: block;
-  user-select: none;
-  pointer-events: none;
-}
-
-/* OVERLAY */
-
-.overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 50%;
-  height: 100%;
-  overflow: hidden;
-}
-
-/* IMPORTANT FIX */
-
-.overlay-image {
-  position: absolute;
-  top: 0;
-  left: 0;
-
-  width: 100cqw;
-  height: auto;
-
-  max-width: none;
-  display: block;
-
-  user-select: none;
-  pointer-events: none;
-}
-
-/* SLIDER */
-
-.slider {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 4px;
-  height: 100%;
-  background: rgba(255,255,255,0.95);
-  transform: translateX(-50%);
-  cursor: ew-resize;
-  z-index: 20;
-}
-
-/* CENTER BUTTON */
-
-.slider-button {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-
-  width: 64px;
-  height: 64px;
-
-  background: white;
-  border-radius: 50%;
-
-  transform: translate(-50%, -50%);
-
-  box-shadow: 0 0 35px rgba(0,0,0,0.45);
-}
-
-/* LABELS */
-
-.label {
-  position: absolute;
-  top: 20px;
-  z-index: 30;
-
-  padding: 10px 16px;
-
-  border-radius: 999px;
-
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 1px;
-}
-
-.left-label {
-  left: 20px;
-  background: rgba(0,0,0,0.72);
-  color: white;
-}
-
-.right-label {
-  right: 20px;
-  background: rgba(37,99,235,0.92);
-  color: white;
-}
-
-/* MOBILE */
-
-@media (max-width: 768px) {
-
   .comparison-section {
-    padding: 3rem 0;
+    background: #050505;
+    padding: 5rem 0;
   }
 
-  .slider-button {
-    width: 52px;
-    height: 52px;
+  .comparison-stage {
+    position: relative;
+    width: 92%;
+    max-width: 1400px;
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 22px;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.5);
+    user-select: none;
+    touch-action: pan-y;
+    aspect-ratio: 16 / 9;
+    background: #0b0b0b;
   }
 
-  .label {
+  .stage-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .glasses-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 20;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+  }
+
+  .glasses-handle {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    transform: translate(-50%, -50%);
+    width: 36%;
+    aspect-ratio: 3.2 / 1;
+    background: transparent;
+    border: none;
+    cursor: grab;
+    touch-action: none;
+    z-index: 30;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 4px;
+  }
+
+  .glasses-handle:active {
+    cursor: grabbing;
+  }
+
+  .glasses-handle:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 6px;
+    border-radius: 16px;
+  }
+
+  .drag-pill {
+    transform: translateY(135%);
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
     font-size: 0.65rem;
-    padding: 8px 14px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    white-space: nowrap;
+    pointer-events: none;
   }
 
-}
+  .badge {
+    position: absolute;
+    top: 20px;
+    z-index: 35;
+    padding: 9px 15px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    pointer-events: none;
+  }
 
+  .badge-left {
+    left: 20px;
+    background: rgba(0, 0, 0, 0.72);
+    color: #fff;
+  }
+
+  .badge-right {
+    right: 20px;
+    background: rgba(37, 99, 235, 0.92);
+    color: #fff;
+  }
+
+  @media (max-width: 768px) {
+    .comparison-section {
+      padding: 3rem 0;
+    }
+
+    .glasses-handle {
+      width: 48%;
+    }
+
+    .badge {
+      font-size: 0.62rem;
+      padding: 7px 12px;
+      top: 12px;
+    }
+
+    .badge-left {
+      left: 12px;
+    }
+
+    .badge-right {
+      right: 12px;
+    }
+  }
 </style>
