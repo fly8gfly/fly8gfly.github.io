@@ -27,11 +27,15 @@ const {
 
     <!-- 2. Moving Rimless Glasses Rig (Exact Square Loop) -->
     <div class="glasses-rig" aria-hidden="true">
-      <!-- Enhanced + Deeper Blue-Gradient Lens Panes -->
+      <!-- Full-Lens Enhancement (Bright, Crisp Aircraft, Mountains & Gauges) -->
       <div class="lens-pane lens-left"></div>
       <div class="lens-pane lens-right"></div>
 
-      <!-- Your Clean Transparent Glasses PNG -->
+      <!-- Visible Blue Gradient That Preserves Brightness Behind the Lenses -->
+      <div class="lens-gradient lens-gradient-left"></div>
+      <div class="lens-gradient lens-gradient-right"></div>
+
+      <!-- Your Transparent Glasses PNG -->
       <img
         src={glassesSrc}
         alt=""
@@ -77,33 +81,58 @@ const {
     animation: square-scan var(--duration) linear infinite;
   }
 
-  /* Enhancement + stronger top-to-bottom blue gradient inside each lens */
+  /* Pure optical enhancement across the full lens—no dark tint dimming the view */
   .lens-pane {
     position: absolute;
-    top: 28%;
-    width: 29.5%;
-    height: 41%;
-    backdrop-filter: brightness(1.42) contrast(1.28) saturate(1.52);
-    -webkit-backdrop-filter: brightness(1.42) contrast(1.28) saturate(1.52);
-    background: linear-gradient(
-      180deg,
-      rgba(9, 41, 86, 0.68) 0%,
-      rgba(18, 67, 128, 0.42) 45%,
-      rgba(43, 115, 184, 0.16) 78%,
-      rgba(147, 197, 253, 0.02) 100%
-    );
+    top: 23.5%;
+    width: 34.5%;
+    height: 51%;
+    backdrop-filter: brightness(1.44) contrast(1.28) saturate(1.55);
+    -webkit-backdrop-filter: brightness(1.44) contrast(1.28) saturate(1.55);
+    background: transparent;
   }
 
   .lens-left {
-    left: 15.2%;
-    clip-path: polygon(4% 18%, 50% 8%, 96% 16%, 97% 75%, 55% 94%, 5% 88%);
-    -webkit-clip-path: polygon(4% 18%, 50% 8%, 96% 16%, 97% 75%, 55% 94%, 5% 88%);
+    left: 12.6%;
+    border-radius: 14px 8px 34px 26px / 14px 8px 38px 28px;
+    clip-path: inset(2% 1% 2% 1% round 14px 8px 34px 26px);
+    -webkit-clip-path: inset(2% 1% 2% 1% round 14px 8px 34px 26px);
   }
 
   .lens-right {
-    right: 15.2%;
-    clip-path: polygon(4% 16%, 50% 8%, 96% 18%, 95% 88%, 45% 94%, 3% 75%);
-    -webkit-clip-path: polygon(4% 16%, 50% 8%, 96% 18%, 95% 88%, 45% 94%, 3% 75%);
+    right: 12.6%;
+    border-radius: 8px 14px 26px 34px / 8px 14px 28px 38px;
+    clip-path: inset(2% 1% 2% 1% round 8px 14px 26px 34px);
+    -webkit-clip-path: inset(2% 1% 2% 1% round 8px 14px 26px 34px);
+  }
+
+  /* Visible top-to-bottom blue gradient using screen blend so scenery & gauges stay bright */
+  .lens-gradient {
+    position: absolute;
+    top: 23.5%;
+    width: 34.5%;
+    height: 51%;
+    mix-blend-mode: screen;
+    background: linear-gradient(
+      180deg,
+      rgba(56, 152, 255, 0.52) 0%,
+      rgba(96, 178, 255, 0.24) 52%,
+      rgba(186, 224, 255, 0.02) 100%
+    );
+  }
+
+  .lens-gradient-left {
+    left: 12.6%;
+    border-radius: 14px 8px 34px 26px / 14px 8px 38px 28px;
+    clip-path: inset(2% 1% 2% 1% round 14px 8px 34px 26px);
+    -webkit-clip-path: inset(2% 1% 2% 1% round 14px 8px 34px 26px);
+  }
+
+  .lens-gradient-right {
+    right: 12.6%;
+    border-radius: 8px 14px 26px 34px / 8px 14px 28px 38px;
+    clip-path: inset(2% 1% 2% 1% round 8px 14px 26px 34px);
+    -webkit-clip-path: inset(2% 1% 2% 1% round 8px 14px 26px 34px);
   }
 
   .glasses-cutout {
@@ -112,7 +141,8 @@ const {
     height: 100%;
     object-fit: contain;
     display: block;
-    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.38));
+    filter: hue-rotate(38deg) saturate(0.45) contrast(1.08)
+      drop-shadow(0 8px 16px rgba(0, 0, 0, 0.38));
   }
 
   @keyframes square-scan {
