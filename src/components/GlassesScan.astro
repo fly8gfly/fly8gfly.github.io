@@ -25,13 +25,11 @@ const {
       draggable="false"
     />
 
-    <!-- 2. Moving Glasses Rig (Exact Square Loop) -->
+    <!-- 2. Moving Rimless Glasses Rig (Exact Square Loop) -->
     <div class="glasses-rig" aria-hidden="true">
-      <!-- Enhanced + Gradient Lens Layer -->
-      <div
-        class="lens-filter-layer"
-        style={`--glasses-mask: url("${glassesSrc}");`}
-      ></div>
+      <!-- Enhanced + Deeper Blue-Gradient Lens Panes -->
+      <div class="lens-pane lens-left"></div>
+      <div class="lens-pane lens-right"></div>
 
       <!-- Your Clean Transparent Glasses PNG -->
       <img
@@ -79,32 +77,33 @@ const {
     animation: square-scan var(--duration) linear infinite;
   }
 
-  /*
-   * Because your PNG has open/transparent lens interiors, if the outer area is
-   * transparent and the lenses are open, masking with the PNG or inset lens panes
-   * lets you brighten/saturate behind the lenses cleanly.
-   * If your PNG has solid/semi-transparent lenses and transparent outside,
-   * mask-image uses the lens alpha directly.
-   */
-  .lens-filter-layer {
+  /* Enhancement + stronger top-to-bottom blue gradient inside each lens */
+  .lens-pane {
     position: absolute;
-    inset: 0;
+    top: 28%;
+    width: 29.5%;
+    height: 41%;
     backdrop-filter: brightness(1.42) contrast(1.28) saturate(1.52);
     -webkit-backdrop-filter: brightness(1.42) contrast(1.28) saturate(1.52);
     background: linear-gradient(
       180deg,
-      rgba(10, 45, 92, 0.52) 0%,
-      rgba(20, 73, 138, 0.28) 45%,
-      rgba(147, 197, 253, 0.04) 100%
+      rgba(9, 41, 86, 0.68) 0%,
+      rgba(18, 67, 128, 0.42) 45%,
+      rgba(43, 115, 184, 0.16) 78%,
+      rgba(147, 197, 253, 0.02) 100%
     );
-    mask-image: var(--glasses-mask);
-    -webkit-mask-image: var(--glasses-mask);
-    mask-size: contain;
-    -webkit-mask-size: contain;
-    mask-repeat: no-repeat;
-    -webkit-mask-repeat: no-repeat;
-    mask-position: center;
-    -webkit-mask-position: center;
+  }
+
+  .lens-left {
+    left: 15.2%;
+    clip-path: polygon(4% 18%, 50% 8%, 96% 16%, 97% 75%, 55% 94%, 5% 88%);
+    -webkit-clip-path: polygon(4% 18%, 50% 8%, 96% 16%, 97% 75%, 55% 94%, 5% 88%);
+  }
+
+  .lens-right {
+    right: 15.2%;
+    clip-path: polygon(4% 16%, 50% 8%, 96% 18%, 95% 88%, 45% 94%, 3% 75%);
+    -webkit-clip-path: polygon(4% 16%, 50% 8%, 96% 18%, 95% 88%, 45% 94%, 3% 75%);
   }
 
   .glasses-cutout {
