@@ -1,268 +1,258 @@
+
 ---
 interface Props {
   cockpitSrc?: string;
+  glassesSrc?: string;
   durationSec?: number;
 }
 
 const {
   cockpitSrc = '/cockpit-base.png',
-  durationSec = 14,
+  glassesSrc = '/fly8g-glasses-cutout.png',
+  durationSec = 12,
 } = Astro.props;
 ---
 
 <section class="scan-section">
+
   <div
     class="scan-stage"
     style={`--duration: ${durationSec}s;`}
   >
-    <!-- 1. Static Flight Deck Background -->
+
+    <!-- Cockpit background -->
     <img
       src={cockpitSrc}
-      alt="General aviation flight deck view"
+      alt="General aviation cockpit view"
       class="cockpit-bg"
       draggable="false"
     />
 
-    <!-- 2. Moving Rimless Gradient Glasses Rig (Exact Square Loop) -->
-    <div class="glasses-rig" aria-hidden="true">
-      <!-- See-Through Enhanced Lens Areas Clipped to Lens Contour -->
-      <div class="lens-pane lens-left"></div>
-      <div class="lens-pane lens-right"></div>
+    <!-- Moving glasses assembly -->
+    <div class="glasses-rig">
 
-      <!-- Rimless Bridge, Nose Pads & Gradient Lenses Matching Your Frame -->
-      <svg
-        class="glasses-svg"
-        viewBox="0 0 800 320"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          <!-- Smooth top-to-bottom blue gradient matching IMG_8815.jpeg -->
-          <linearGradient id="fly8gGradTint" x1="400" y1="74" x2="400" y2="238" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#154c8c" stop-opacity="0.46" />
-            <stop offset="48%" stop-color="#2b73b8" stop-opacity="0.24" />
-            <stop offset="82%" stop-color="#93c5fd" stop-opacity="0.08" />
-            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.02" />
-          </linearGradient>
+      <!-- LEFT LENS OPTICAL EFFECT -->
+      <div class="lens-effect lens-left"></div>
 
-          <!-- Subtle vertical sheen along the lens surface -->
-          <linearGradient id="lensEdgeSheen" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
-            <stop offset="45%" stop-color="#ffffff" stop-opacity="0.04" />
-            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0" />
-          </linearGradient>
-        </defs>
+      <!-- RIGHT LENS OPTICAL EFFECT -->
+      <div class="lens-effect lens-right"></div>
 
-        <!-- Left Rimless Lens (Gently Arched Top, Tapered Lower Outer Edge) -->
-        <path
-          d="M 116 88
-             Q 234 70 356 86
-             Q 367 88 367 102
-             L 365 186
-             Q 363 206 342 214
-             Q 238 242 138 228
-             Q 116 224 114 202
-             L 110 104
-             Q 110 90 116 88 Z"
-          fill="url(#fly8gGradTint)"
-          stroke="rgba(226, 238, 252, 0.85)"
-          stroke-width="2"
-        />
-        <path
-          d="M 116 88
-             Q 234 70 356 86
-             Q 367 88 367 102
-             L 365 186
-             Q 363 206 342 214
-             Q 238 242 138 228
-             Q 116 224 114 202
-             L 110 104
-             Q 110 90 116 88 Z"
-          fill="url(#lensEdgeSheen)"
-        />
+      <!-- ACTUAL FLY8G GLASSES -->
+      <img
+        src={glassesSrc}
+        alt=""
+        class="glasses-image"
+        draggable="false"
+      />
 
-        <!-- Right Rimless Lens (Mirrored Contour) -->
-        <path
-          d="M 684 88
-             Q 566 70 444 86
-             Q 433 88 433 102
-             L 435 186
-             Q 437 206 458 214
-             Q 562 242 662 228
-             Q 684 224 686 202
-             L 690 104
-             Q 690 90 684 88 Z"
-          fill="url(#fly8gGradTint)"
-          stroke="rgba(226, 238, 252, 0.85)"
-          stroke-width="2"
-        />
-        <path
-          d="M 684 88
-             Q 566 70 444 86
-             Q 433 88 433 102
-             L 435 186
-             Q 437 206 458 214
-             Q 562 242 662 228
-             Q 684 224 686 202
-             L 690 104
-             Q 690 90 684 88 Z"
-          fill="url(#lensEdgeSheen)"
-        />
-
-        <!-- Center Curved Gunmetal Bridge -->
-        <path
-          d="M 355 112 Q 400 91 445 112"
-          stroke="#334155"
-          stroke-width="5.2"
-          stroke-linecap="round"
-        />
-        <path
-          d="M 355 112 Q 400 91 445 112"
-          stroke="#cbd5e1"
-          stroke-width="1.3"
-          stroke-linecap="round"
-        />
-
-        <!-- Bridge Screw / Rivet Accents -->
-        <circle cx="364" cy="109" r="2.8" fill="#475569" stroke="#e2e8f0" stroke-width="1" />
-        <circle cx="436" cy="109" r="2.8" fill="#475569" stroke="#e2e8f0" stroke-width="1" />
-
-        <!-- Nose Pad Wire Arms & Clear Silicone Pads -->
-        <path
-          d="M 372 106 Q 376 134 385 156"
-          stroke="#475569"
-          stroke-width="2.4"
-          stroke-linecap="round"
-        />
-        <path
-          d="M 428 106 Q 424 134 415 156"
-          stroke="#475569"
-          stroke-width="2.4"
-          stroke-linecap="round"
-        />
-        <ellipse
-          cx="387"
-          cy="162"
-          rx="5.5"
-          ry="13.5"
-          transform="rotate(-15 387 162)"
-          fill="rgba(226, 232, 240, 0.34)"
-          stroke="rgba(255, 255, 255, 0.72)"
-          stroke-width="1.2"
-        />
-        <ellipse
-          cx="413"
-          cy="162"
-          rx="5.5"
-          ry="13.5"
-          transform="rotate(15 413 162)"
-          fill="rgba(226, 232, 240, 0.34)"
-          stroke="rgba(255, 255, 255, 0.72)"
-          stroke-width="1.2"
-        />
-      </svg>
     </div>
+
   </div>
+
 </section>
 
 <style>
-  .scan-section {
-    background: #050505;
-    padding: 4rem 0;
+
+.scan-section {
+  background: #050505;
+  padding: 4rem 0;
+}
+
+.scan-stage {
+  position: relative;
+  width: 92%;
+  max-width: 1400px;
+  margin: 0 auto;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #101010;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+}
+
+/* COCKPIT */
+
+.cockpit-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* GLASSES ASSEMBLY */
+
+.glasses-rig {
+  position: absolute;
+  width: 58%;
+  aspect-ratio: 1121 / 330;
+  transform: translate(-50%, -50%);
+  left: 30%;
+  top: 32%;
+  animation: square-scan var(--duration) linear infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* LENS OPTICAL ENHANCEMENT */
+
+.lens-effect {
+  position: absolute;
+  top: 2%;
+  height: 96%;
+  backdrop-filter:
+    brightness(1.20)
+    contrast(1.18)
+    saturate(1.25);
+
+  -webkit-backdrop-filter:
+    brightness(1.20)
+    contrast(1.18)
+    saturate(1.25);
+
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 45, 92, 0.56) 0%,
+    rgba(24, 76, 130, 0.38) 38%,
+    rgba(55, 115, 175, 0.20) 72%,
+    rgba(150, 195, 235, 0.08) 100%
+  );
+}
+
+/* LEFT LENS */
+
+.lens-left {
+  left: 3.5%;
+  width: 40.5%;
+
+  clip-path: polygon(
+    2% 9%,
+    7% 2%,
+    89% 1%,
+    97% 7%,
+    100% 64%,
+    96% 83%,
+    88% 94%,
+    78% 99%,
+    16% 99%,
+    7% 92%,
+    2% 75%
+  );
+}
+
+/* RIGHT LENS */
+
+.lens-right {
+  right: 3.5%;
+  width: 40.5%;
+
+  clip-path: polygon(
+    3% 7%,
+    11% 1%,
+    93% 2%,
+    98% 9%,
+    98% 75%,
+    93% 92%,
+    84% 99%,
+    22% 99%,
+    12% 94%,
+    4% 83%,
+    0% 64%
+  );
+}
+
+/* ORIGINAL GLASSES IMAGE */
+
+.glasses-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(0,0,0,0.3));
+  z-index: 2;
+}
+
+/* MOVEMENT */
+
+@keyframes square-scan {
+
+  0% {
+    left: 30%;
+    top: 32%;
   }
+
+  25% {
+    left: 30%;
+    top: 72%;
+  }
+
+  50% {
+    left: 70%;
+    top: 72%;
+  }
+
+  75% {
+    left: 70%;
+    top: 32%;
+  }
+
+  100% {
+    left: 30%;
+    top: 32%;
+  }
+
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
 
   .scan-stage {
-    position: relative;
-    width: 92%;
-    max-width: 1400px;
-    margin: 0 auto;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    border-radius: 20px;
-    background: #0b0b0b;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-  }
-
-  .cockpit-bg {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+    width: 96%;
+    border-radius: 10px;
   }
 
   .glasses-rig {
-    position: absolute;
-    width: 58%;
-    aspect-ratio: 800 / 320;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-    will-change: left, top;
-    animation: square-scan var(--duration) linear infinite;
+    width: 74%;
+    animation-name: square-scan-mobile;
   }
 
-  /* Brighter, more vivid view inside each lens */
-  .lens-pane {
-    position: absolute;
-    top: 22%;
-    width: 32.5%;
-    height: 52%;
-    backdrop-filter: brightness(1.44) contrast(1.26) saturate(1.5);
-    -webkit-backdrop-filter: brightness(1.44) contrast(1.26) saturate(1.5);
-    background: transparent;
+  .scan-section {
+    padding: 2rem 0;
   }
 
-  .lens-left {
-    left: 13.7%;
-    clip-path: polygon(2% 12%, 50% 0%, 98% 10%, 99% 78%, 55% 98%, 3% 92%);
+}
+
+@keyframes square-scan-mobile {
+
+  0% {
+    left: 39%;
+    top: 30%;
   }
 
-  .lens-right {
-    right: 13.7%;
-    clip-path: polygon(2% 10%, 50% 0%, 98% 12%, 97% 92%, 45% 98%, 1% 78%);
+  25% {
+    left: 39%;
+    top: 70%;
   }
 
-  .glasses-svg {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: block;
-    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.38));
+  50% {
+    left: 61%;
+    top: 70%;
   }
 
-  /*
-   * Exact square loop starting and ending at top-left windshield:
-   * 0%   -> Top-Left Windshield (30%, 32%)
-   * 25%  -> Bottom-Left Glass Display (30%, 72%)
-   * 50%  -> Bottom-Right Steam Gauges (70%, 72%)
-   * 75%  -> Top-Right Windshield (70%, 32%)
-   * 100% -> Top-Left Windshield (30%, 32%)
-   */
-  @keyframes square-scan {
-    0% {
-      left: 30%;
-      top: 32%;
-    }
-    25% {
-      left: 30%;
-      top: 72%;
-    }
-    50% {
-      left: 70%;
-      top: 72%;
-    }
-    75% {
-      left: 70%;
-      top: 32%;
-    }
-    100% {
-      left: 30%;
-      top: 32%;
-    }
+  75% {
+    left: 61%;
+    top: 30%;
   }
 
-  @media (max-width: 768px) {
-    .glasses-rig {
-      width: 74%;
-    }
+  100% {
+    left: 39%;
+    top: 30%;
   }
+
+}
+
 </style>
