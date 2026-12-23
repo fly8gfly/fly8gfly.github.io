@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ComparisonSlider from '../components/ComparisonSlider.astro';
-import GlassesScan from '../components/GlassesScan.astro';
 ---
 
 <BaseLayout title="FLY8G">
@@ -38,11 +37,51 @@ import GlassesScan from '../components/GlassesScan.astro';
 
   <ComparisonSlider />
 
-  <GlassesScan
-    cockpitSrc="/cockpit-base.jpg"
-    glassesSrc="/fly8g-glasses.PNG"
-    durationSec={12}
-  />
+  <section class="lens-breakdown">
+
+    <div class="lens-header">
+      <p class="lens-eyebrow">Optical Architecture</p>
+      <h2 class="lens-title">Engineered for Scan Transitions</h2>
+    </div>
+
+    <div class="lens-grid">
+
+      <article class="lens-card">
+        <span class="lens-zone">01 / Upper Band</span>
+        <h3>Glare Control</h3>
+        <p>Darkened top gradient cuts harsh high-altitude sky and canopy glare without blacking out the horizon.</p>
+      </article>
+
+      <article class="lens-card">
+        <span class="lens-zone">02 / Mid Transition</span>
+        <h3>Traffic &amp; Terrain</h3>
+        <p>Balanced contrast keeps runways, traffic, and ridgelines readable when shifting eyes outside.</p>
+      </article>
+
+      <article class="lens-card">
+        <span class="lens-zone">03 / Lower Band</span>
+        <h3>Panel &amp; EFB Clarity</h3>
+        <p>Lighter lower tint and non-polarized optics leave OLED/LCD displays, annunciators, and HUDs untouched.</p>
+      </article>
+
+    </div>
+
+    <div class="proof-bar">
+      <div class="proof-item">
+        <strong>Non-Polarized</strong>
+        <span>No LCD/EFB blackout angles</span>
+      </div>
+      <div class="proof-item">
+        <strong>Ultralight Frame</strong>
+        <span>Built for long cross-country legs</span>
+      </div>
+      <div class="proof-item">
+        <strong>Low-Light Ready</strong>
+        <span>Transitions cleanly on descent</span>
+      </div>
+    </div>
+
+  </section>
 
   <section class="cta-section">
 
@@ -107,6 +146,107 @@ import GlassesScan from '../components/GlassesScan.astro';
       border-right: none;
     }
 
+    /* LENS BREAKDOWN */
+
+    .lens-breakdown {
+      padding: 5rem 2rem;
+      background: #070707;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .lens-header {
+      max-width: 760px;
+      margin: 0 auto 3rem;
+      text-align: center;
+    }
+
+    .lens-eyebrow {
+      margin: 0 0 0.6rem;
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.55);
+    }
+
+    .lens-title {
+      margin: 0;
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: #ffffff;
+    }
+
+    .lens-grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .lens-card {
+      padding: 2rem 1.75rem;
+      background: #0d0d0d;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .lens-zone {
+      display: block;
+      margin-bottom: 0.9rem;
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+    }
+
+    .lens-card h3 {
+      margin: 0 0 0.75rem;
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .lens-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: rgba(255,255,255,0.75);
+    }
+
+    .proof-bar {
+      max-width: 1120px;
+      margin: 1.5rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid rgba(255,255,255,0.08);
+      background: #050505;
+    }
+
+    .proof-item {
+      padding: 1.25rem 1.5rem;
+      border-right: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .proof-item:last-child {
+      border-right: none;
+    }
+
+    .proof-item strong {
+      font-size: 0.85rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .proof-item span {
+      font-size: 0.84rem;
+      color: rgba(255,255,255,0.65);
+    }
+
     /* CTA */
 
     .cta-section {
@@ -157,6 +297,20 @@ import GlassesScan from '../components/GlassesScan.astro';
     @media (max-width: 900px) {
       .feature-strip {
         grid-template-columns: 1fr 1fr;
+      }
+
+      .lens-grid,
+      .proof-bar {
+        grid-template-columns: 1fr;
+      }
+
+      .proof-item {
+        border-right: none;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+      }
+
+      .proof-item:last-child {
+        border-bottom: none;
       }
     }
 
